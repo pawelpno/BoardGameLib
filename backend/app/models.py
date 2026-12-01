@@ -46,6 +46,14 @@ class Game(Base):
     categories = relationship("Category", secondary=game_categories)
     copies = relationship("Copy", back_populates="game", cascade="all, delete-orphan")
 
+    @property
+    def available_copies(self):
+        return len([c for c in self.copies if c.available])
+
+    @property
+    def all_copies(self):
+        return len(self.copies)
+
 
 class Copy(Base):
     __tablename__ = "copies"
@@ -73,3 +81,15 @@ class Rental(Base):
 
     user = relationship("User", back_populates="rentals")
     copy = relationship("Copy", lazy="joined")
+
+    @property
+    def game_title(self):
+        return self.copy.game.title
+
+    @property
+    def inventory_number(self):
+        return self.copy.inventory_number
+
+    @property
+    def user_name(self):
+        return self.user.name
