@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Alert, Container, Nav, Navbar } from 'react-bootstrap'
+import Catalog from './pages/Catalog'
 import Login from './pages/Login'
 import Register from './pages/Register'
 
 function App() {
   const [user, setUser] = useState(JSON.parse(localStorage.getItem('user')))
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useState('catalog')
   const [info, setInfo] = useState('')
 
   function handleLogin(data) {
@@ -13,7 +14,7 @@ function App() {
     localStorage.setItem('token', data.access_token)
     localStorage.setItem('user', JSON.stringify(u))
     setUser(u)
-    setPage('home')
+    setPage('catalog')
   }
 
   function handleRegistered() {
@@ -25,7 +26,7 @@ function App() {
     localStorage.removeItem('token')
     localStorage.removeItem('user')
     setUser(null)
-    setPage('home')
+    setPage('catalog')
   }
 
   function go(name) {
@@ -37,8 +38,10 @@ function App() {
     <>
       <Navbar bg="dark" variant="dark" expand="sm">
         <Container fluid>
-          <Navbar.Brand onClick={() => go('home')} style={{ cursor: 'pointer' }}>BoardGameLib</Navbar.Brand>
-          <Nav className="me-auto text-nowrap"></Nav>
+          <Navbar.Brand>BoardGameLib</Navbar.Brand>
+          <Nav className="me-auto text-nowrap">
+            <Nav.Link onClick={() => go('catalog')}>Katalog</Nav.Link>
+          </Nav>
           <Nav>
             {user ? (
               <>
@@ -56,12 +59,7 @@ function App() {
       </Navbar>
       <Container className="mt-4">
         {info && <Alert variant="success">{info}</Alert>}
-        {page === 'home' && (
-          <div>
-            <h3>Wypożyczalnia gier planszowych</h3>
-            <p>Zaloguj się, aby rezerwować gry.</p>
-          </div>
-        )}
+        {page === 'catalog' && <Catalog user={user} />}
         {page === 'login' && <Login onLogin={handleLogin} />}
         {page === 'register' && <Register onRegistered={handleRegistered} />}
       </Container>
